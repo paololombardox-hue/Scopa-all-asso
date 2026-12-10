@@ -411,7 +411,7 @@ let coins=LS.get('coins',null);if(coins==null)coins=10000;
 let db=null,me=LS.get('acct',null),uid=LS.get('uid',null),walletT=0;
 if(!uid){uid='g'+rid()+rid();LS.set('uid',uid)}
 if(me)uid=me.key;
-let shown=null,coinRaf=0;function showCoins(){const from=shown==null?coins:shown,to=coins,t0=performance.now();cancelAnimationFrame(coinRaf);
+let shown=null,coinRaf=0;function showCoins(){if(shown==null){shown=coins;$$('.coins').forEach(e=>e.textContent=eur(coins))}const from=shown,to=coins,t0=performance.now();cancelAnimationFrame(coinRaf);
   const step=t=>{const k=Math.min(1,(t-t0)/(700*Math.max(SPEED,.2)));shown=from+(to-from)*(1-(1-k)**3);$$('.coins').forEach(e=>e.textContent=eur(k<1?Math.round(shown/100)*100:to));if(k<1)coinRaf=requestAnimationFrame(step);else shown=to};coinRaf=requestAnimationFrame(step);
   $('#cFree').innerHTML=coins<500?'<button id="bFree">Ricarica gratuita: +50 €</button>':'Euro finti: servono solo per giocare e non hanno valore reale.';
   const bf=$('#bFree');if(bf)bf.onclick=()=>addCoins(5000)}
