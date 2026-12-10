@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Portafogli: chiunque legge la classifica; si crea una volta, poi si aggiorna solo con lo stesso PIN (hash).
+    match /wallets/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['name','h','coins','t'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 16
+        && request.resource.data.h is string && request.resource.data.coins is number
+        && request.resource.data.coins == 10000;
+      allow update: if request.resource.data.h == resource.data.h
+        && request.resource.data.name == resource.data.name
+        && request.resource.data.coins is number && request.resource.data.coins >= 0;
+      allow delete: if false;
+    }
+    // Stanze di gioco
+    match /rooms/{code} {
+      allow read: if true;
+      allow create, update: if request.resource.data.code == code && code.size() == 5;
+      allow delete: if false;
+      match /players/{pid} {
+        allow read: if true;
+        allow create, update: if request.resource.data.keys().hasOnly(['name','t']);
+        allow delete: if true;
+      }
+    }
+  }
+}
