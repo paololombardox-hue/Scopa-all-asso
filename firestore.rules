@@ -23,11 +23,11 @@ service cloud.firestore {
         allow create, update: if request.resource.data.keys().hasOnly(['name','t']);
         allow delete: if true;
       }
-      // Chat e regali
+      // Chat, regali e tavoli
       match /events/{eid} {
         allow read: if true;
-        allow create: if request.resource.data.keys().hasOnly(['type','from','to','item','text','t'])
-          && request.resource.data.type in ['chat','gift']
+        allow create: if request.resource.data.keys().hasOnly(['type','from','to','item','text','t','g'])
+          && request.resource.data.type in ['chat','gift','table']
           && (!('text' in request.resource.data) || request.resource.data.text.size() <= 100);
         allow update, delete: if false;
       }
