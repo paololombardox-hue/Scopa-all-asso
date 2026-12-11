@@ -223,7 +223,8 @@ details.rules li{margin:5px 0;color:#e7efe9}
 #game .seat.turn{transform:scale(1.06);border-color:#ffd977;box-shadow:0 0 0 3px #ffd977,0 0 34px rgba(255,217,119,.75),0 8px 20px rgba(0,0,0,.45);opacity:1;z-index:4}
 .tlab{position:absolute;top:-11px;left:50%;transform:translateX(-50%);font:800 10px/1 Outfit,sans-serif;letter-spacing:.06em;background:var(--tc);color:#fff;padding:4px 8px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .tturn{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);font:900 11px/1 Outfit,sans-serif;background:linear-gradient(#ffe9a8,#f2c14e);color:#2b1a00;padding:5px 10px;border-radius:99px;white-space:nowrap;z-index:6;box-shadow:0 0 16px rgba(255,217,119,.9);animation:pulse 1s infinite}
-.sm2{display:none}.cnt{display:none;font-size:11px;font-weight:800;color:#e8e8ee}
+.sm2{display:none}.chiudi{font:800 10px/1 Outfit,sans-serif;background:linear-gradient(#fff,#d9dbe6);color:#1b1b2b;padding:3px 7px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.4);margin-left:6px}
+.cnt{display:none;font-size:11px;font-weight:800;color:#e8e8ee}
 #game .board[data-turn="pLeft"] .table{box-shadow:inset 26px 0 40px -18px #ffd977,inset 0 20px 60px rgba(0,0,0,.5),0 0 0 3px #d4a64a,0 0 0 7px #111}
 #game .board[data-turn="pRight"] .table{box-shadow:inset -26px 0 40px -18px #ffd977,inset 0 20px 60px rgba(0,0,0,.5),0 0 0 3px #d4a64a,0 0 0 7px #111}
 #game .board[data-turn="pTop"] .table{box-shadow:inset 0 26px 40px -18px #ffd977,inset 0 20px 60px rgba(0,0,0,.5),0 0 0 3px #d4a64a,0 0 0 7px #111}
@@ -265,7 +266,9 @@ details.rules li{margin:5px 0;color:#e7efe9}
 .hm{display:flex;min-height:calc(var(--cw)*1.42)}.hm .card+.card{margin-left:calc(var(--cw)*-.55)}
 .pile{position:relative;width:var(--cw);height:calc(var(--cw)*1.42);flex:none}
 .pile .pslot{position:absolute;inset:0;border:1.5px dashed rgba(255,255,255,.25);border-radius:6px}
-.pile .card{position:absolute;inset:0}.pile .card:nth-child(2){transform:translate(2px,-2px)}
+.pile .card{position:absolute;inset:0}
+.pile .card.scc{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg) translateY(calc(var(--i)*-5px));z-index:0;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.pile .card.scc~.card{z-index:1}.pile .card:nth-child(2){transform:translate(2px,-2px)}
 .pile em{position:absolute;right:-8px;bottom:-8px;font-style:normal;font-weight:800;font-size:12px;background:#000;border-radius:99px;padding:1px 7px;z-index:2}
 .pile u{position:absolute;left:50%;top:-10px;transform:translateX(-50%);text-decoration:none;font-size:11px;font-weight:800;white-space:nowrap;background:var(--red);border-radius:99px;padding:1px 7px;z-index:2}
 .mid{display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,22px);padding:10px;min-height:0}
@@ -312,21 +315,21 @@ details.rules li{margin:5px 0;color:#e7efe9}
 #game .gtop{flex-wrap:wrap;gap:5px;padding:5px 6px}#game .gtop .sc{flex:1 1 100%;gap:5px}#game .gtop .tm{flex:1;justify-content:center;font-size:12px;padding:3px 8px}
 #game .gtop button{min-height:34px;min-width:34px;padding:2px 7px;font-size:15px;border-radius:10px}#game .gtop .coinchip{font-size:13px!important;padding:3px 8px 3px 3px}#game .gtop .chip{width:22px;height:22px}#game .gtop .chip::after{font-size:12px}
 #game .gtop>button:last-child{margin-left:auto}
-#pLeft,#pRight{width:64px;min-width:0}#pTop .seat .gift{right:auto;left:-8px}#game .side{max-width:64px;width:64px}
+#pLeft,#pRight{width:50px;min-width:0}#pTop .seat .gift{right:auto;left:-8px}#game .side{max-width:50px;width:50px}#game .seat .lv{display:none}#game .side .who b{max-width:46px;font-size:10px}#game .chiudi{font-size:8px;padding:2px 4px;margin:2px 0 0;display:block}#game .side .dealer{display:none}
 #game .seat.turn{transform:none}
 #game .seat .gift{top:-6px;right:-8px}#pRight .seat .gift{left:-8px}#pTop .seat .gift{right:-6px}
-#game .board{grid-template-columns:64px minmax(0,1fr) 64px;gap:6px;padding:14px 4px 4px!important}
-#game .seat{padding:13px 4px 6px;border-radius:12px}
+#game .board{grid-template-columns:50px minmax(0,1fr) 50px;gap:4px;padding:12px 3px 3px!important}
+#game .seat{padding:11px 2px 4px;border-radius:10px}
 #game .seat .hm{display:none}#game .cnt{display:block}
-#game .seat .who{gap:2px}#game .who .av{width:40px;height:40px;font-size:18px;box-shadow:0 0 0 2px #e8e8ee,0 0 0 4px var(--tc)}
+#game .seat .who{gap:2px}#game .who .av{width:30px;height:30px;font-size:14px;box-shadow:0 0 0 2px #e8e8ee,0 0 0 3px var(--tc)}
 #game .who b{font-size:11px;max-width:58px;padding:0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}#game .side .pile u{font-size:8px;padding:0 4px;top:-12px}#game .who .lv{font-size:9px;padding:2px 4px}
 #game .seat .srow{flex-direction:row;gap:4px;justify-content:center}#game .pile{--cw:18px}#game .pile u{font-size:9px}
-#pTop .seat{display:flex;align-items:center;gap:8px;padding:12px 10px 6px}#pTop .seat .who{flex-direction:row}#pTop .seat .srow{margin:0}
-.tlab{font-size:8px;padding:3px 6px;top:-9px}.tturn{font-size:9px;padding:4px 7px;bottom:-11px}
-#game .seat .gift{width:22px;height:22px;font-size:12px}#game .seat .gift i{display:none}
-#game .table{padding:14px 8px;border-width:9px;border-radius:16px;gap:6px}#game .table .card{--cw:clamp(40px,13vw,58px)}
+#pTop .seat{display:flex;align-items:center;gap:6px;padding:10px 8px 4px}#pTop .seat .who{flex-direction:row}#pTop .seat .srow{margin:0}
+.tlab{font-size:7px;padding:2px 5px;top:-8px}.tturn{font-size:9px;padding:4px 7px;bottom:-11px}
+#game .seat .gift{width:20px;height:20px;font-size:11px;top:-5px;right:-7px}#game .seat .gift.none{display:none}#game .side .srow{margin-top:12px}#pLeft .tturn{left:0;transform:none}#pRight .tturn{left:auto;right:0;transform:none}.tturn{font-size:8px;padding:3px 5px}#pTop .seat .who b{max-width:90px}#game .seat .gift i{display:none}
+#game .table{padding:12px 6px;border-width:7px;border-radius:14px;gap:6px}#game .table .card{--cw:clamp(52px,17vw,76px)}
 #game .me{padding:4px 6px 8px;gap:5px}#game .status{font-size:13px;padding:3px 12px}
-#game .hand{padding:6px 8px}#game .me .card{--cw:clamp(42px,12.5vw,60px)}
+#game .hand{padding:6px 6px}#game .me .hand .card{--cw:clamp(54px,16.5vw,76px)}#game .me .mrow{gap:6px}#game .me .pile{--cw:20px}
 #game .sortb{gap:4px}#game .sortb button{min-height:32px;padding:2px 9px;font-size:12px}
 #game .seat.turn{transform:scale(1.04)}#game .seat .gift{width:26px;height:26px;font-size:14px;right:-20px}#pRight .seat .gift{left:-20px}.gift{font-size:24px}.sortb .note{display:none}.hm2,.potchip{display:none}.gtop .sc{flex-wrap:nowrap}.gtop .tm b{font-size:15px}:root{--cw:clamp(44px,13vw,66px)}.mini{--cw:22px}.gtop .sc{flex:1 1 100%}.gtop{gap:6px;padding:6px 8px}.gtop button{padding:4px 9px;min-height:36px}.board{gap:5px;padding:5px 5px 0}.seat{padding:5px 6px}.who{font-size:11px;gap:4px;margin-bottom:4px}.who small{display:none}.who b{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who .av{width:22px;height:22px;font-size:11px}.tag{font-size:9px;padding:0 4px}.side{max-width:78px}.mid{padding:4px;gap:4px}.mid .deck{display:none}.table{padding:12px;border-width:8px}.gtop .tm{font-size:12px;padding:3px 10px}.pot{--cs:24px}}
 </style>
@@ -483,7 +486,7 @@ function newGame(players,o){const n=players.length;
 const hasFig=h=>h.some(c=>'JQK'.includes(rk(c)));
 function startHand(st,redeal){if(!redeal){st.hand++;st.dealer=(st.dealer+1)%st.n}
   const T=nTeams(st),deck=shuffle(fullDeck()),per=40/st.n;
-  Object.assign(st,{deck:[],table:[],hands:Array.from({length:st.n},()=>[]),caps:Array.from({length:T},()=>[]),scope:Array(T).fill(0),last:-1,plays:0,summary:null,ps:Array.from({length:st.n},()=>({scope:0,sette:0,assi:0,prese:0,carte:0}))});
+  Object.assign(st,{deck:[],table:[],hands:Array.from({length:st.n},()=>[]),caps:Array.from({length:T},()=>[]),scope:Array(T).fill(0),scc:Array.from({length:T},()=>[]),last:-1,plays:0,summary:null,ps:Array.from({length:st.n},()=>({scope:0,sette:0,assi:0,prese:0,carte:0}))});
   for(let r=0;r<per;r++)for(let i=1;i<=st.n;i++)st.hands[(st.dealer+i)%st.n].push(deck.pop());
   st.turn=(st.dealer+1)%st.n;
   st.monte=[...Array(st.n).keys()].map(k=>(st.dealer+1+k)%st.n).filter(x=>!hasFig(st.hands[x]));
@@ -498,7 +501,7 @@ function play(st0,seat,card,oi){if(!canPlay(st0,seat,card))return null;const st=
     else{log.aceSolo=true;st.caps[t].push(card)}}
   else{const ops=options(card,st.table);
     if(ops.length){const tk=ops[Math.min(oi||0,ops.length-1)];st.table=st.table.filter(c=>!tk.includes(c));st.caps[t].push(card,...tk);st.last=t;log.taken=tk;
-      if(!st.table.length){st.scope[t]++;log.scopa=true}}
+      if(!st.table.length){st.scope[t]++;log.scopa=true;(st.scc||(st.scc=Array.from({length:st.caps.length},()=>[])))[t].push(card)}}
     else st.table.push(card)}
   const P=st.ps[seat];if(log.taken.length||log.aceSolo){P.prese++;P.carte+=1+log.taken.length}if(log.scopa)P.scope++;if(log.ace&&log.taken.length)P.assi++;if(card==='7D'&&log.taken.length||log.taken.includes('7D'))P.sette=1;
   st.plays++;st.v++;st.turn=(seat+1)%st.n;
@@ -710,14 +713,14 @@ function pileRect(team,seat){const st=G.st,ms=G.mySeat;let el=null;
 async function dealAnim(){const els=$$('#game .deal');if(!els.length)return;const d=$('#gDeck .card')||$('#gDeck');const dr=d.getBoundingClientRect();
   await Promise.all(els.map((e,k)=>{const r=e.getBoundingClientRect();const face=e.dataset.c;if(k%2===0)setTimeout(sfx.card,k*35*SPEED);return fly(dr,r,face||null,320,false,k*35,!!face).then(()=>e.classList.remove('deal'))}))}
 
-function pileHTML(st,t){const n=st.caps[t].length,s=st.scope[t];return `<div class="pile mini">${n?BACK+(n>6?BACK:''):'<div class="pslot"></div>'}<em>${n}</em>${s?`<u>${s} scop${s>1?'e':'a'}</u>`:''}</div>`}
+function pileHTML(st,t){const n=st.caps[t].length,s=st.scope[t],sc=(st.scc&&st.scc[t])||[];return `<div class="pile mini">${sc.map((c,i)=>cardHTML(c,`style="--i:${i}"`).replace('class="card','class="card scc')).join('')}${n?BACK+(n>6?BACK:''):'<div class="pslot"></div>'}<em>${n}</em>${s?`<u>${s} scop${s>1?'e':'a'}</u>`:''}</div>`}
 function render(st,{hide=null,newHand=false,cnt=null,prevMine=null}={}){const ms=G.mySeat,n=st.n,deal=newHand||cnt||prevMine;
   const T=nTeams(st);
   $('#gScore').innerHTML=Array.from({length:T},(_,t)=>`<span class="tm t${t}"><i></i><span>${st.n===4?`<span class="hm2">Squadra </span>${TEAMN[t]} ${t===teamOf(st,ms)?'(noi)':'(loro)'}`:esc(teamName(st,t))}</span><b>${st.scores[t]}</b><small>${st.target?'/'+st.target:' secca'}</small></span>`).join('');
   applyTheme();$('#gPot').textContent=st.stake?'Piatto '+eur(st.stake*n):'Amichevole';if(!G.potHold)potRender(st.stake&&st.phase!=='over'?st.stake*n:0);
   const POS=n===4?['pLeft','pTop','pRight']:n===3?['pLeft','pRight']:['pTop'];['pTop','pLeft','pRight'].forEach(id=>$('#'+id).innerHTML='');
   for(let r=1;r<n;r++){const s=(ms+r)%n,p=st.players[s],t=teamOf(st,s),pos=POS[r-1],side=pos!=='pTop',mate=n===4&&t===teamOf(st,ms);
-    const isT=st.turn===s&&st.phase==='play';$('#'+pos).innerHTML=`<div class="seat t${t}${side?' side':''}${isT?' turn':''}" data-seat="${s}" title="Tocca per vedere il profilo">${isT?'<span class="tturn">▶ <span class="hm2">TOCCA A LUI</span><span class="sm2">TURNO</span></span>':''}<span class="tlab">${mate?'🤝':'⚔️'} <span class="hm2">${mate?'COMPAGNO':'AVVERSARIO'} · </span>${TEAMN[t].toUpperCase()}</span><span class="cnt">🂠 ${st.hands[s].length}</span><div class="who"><span class="av">${esc(p.name[0]||'?').toUpperCase()}${giftBadge(s)}<em class="lv">${p.bot?lvl(botStats(p.name).xp):p.id===uid?lvl(myStats.xp):lvl((G.wd[p.id]||{}).xp)}</em></span><b>${esc(p.name.replace(' (PC)',''))}</b>${st.ps&&st.ps[s].scope?`<span class="tag" style="background:var(--red)">🧹${st.ps[s].scope}</span>`:''}<span class="vic" data-vic="${esc(p.id)}">${vicTxt(p.id)}</span>${p.bot?'<small>PC</small>':`<small data-wal="${esc(p.id)}">${walTxt(p.id)}</small>`}${st.dealer===s?'<span class="dealer" title="Mazziere">D</span>':''}</div>
+    const isT=st.turn===s&&st.phase==='play';$('#'+pos).innerHTML=`<div class="seat t${t}${side?' side':''}${isT?' turn':''}" data-seat="${s}" title="Tocca per vedere il profilo">${isT?'<span class="tturn">▶ <span class="hm2">TOCCA A LUI</span><span class="sm2">TURNO</span></span>':''}<span class="tlab">${mate?'🤝':'⚔️'} <span class="hm2">${mate?'COMPAGNO':'AVVERSARIO'} · </span>${TEAMN[t].toUpperCase()}</span><span class="cnt">🂠 ${st.hands[s].length}</span><div class="who"><span class="av">${esc(p.name[0]||'?').toUpperCase()}${giftBadge(s)}<em class="lv">${p.bot?lvl(botStats(p.name).xp):p.id===uid?lvl(myStats.xp):lvl((G.wd[p.id]||{}).xp)}</em></span><b>${esc(p.name.replace(' (PC)',''))}</b>${st.ps&&st.ps[s].scope?`<span class="tag" style="background:var(--red)">🧹${st.ps[s].scope}</span>`:''}<span class="vic" data-vic="${esc(p.id)}">${vicTxt(p.id)}</span>${p.bot?'<small>PC</small>':`<small data-wal="${esc(p.id)}">${walTxt(p.id)}</small>`}${st.dealer===s?'<span class="dealer" title="Mazziere">D</span><span class="chiudi" title="Gioca per ultimo in ogni giro">🔚 Chiudifila</span>':''}</div>
     <div class="srow"><div class="hm mini">${st.hands[s].map((_,i)=>`<div class="card back${deal&&(newHand||(cnt&&i>=cnt[s]))?' deal':''}"></div>`).join('')}</div>${pileHTML(st,t)}</div></div>`}
   {const ts=st.phase==='play'?st.turn:-1,rr=ts<0?-1:(ts-ms+n)%n;$('.board').dataset.turn=rr<0?'':rr===0?'me':POS[rr-1]}
   $$('.board .seat').forEach(el=>el.onclick=()=>openProfile(+el.dataset.seat));$$('.board .gift').forEach(el=>el.onclick=e=>{e.stopPropagation();giftMenu(+el.dataset.gs)});
@@ -728,10 +731,10 @@ function render(st,{hide=null,newHand=false,cnt=null,prevMine=null}={}){const ms
   const tp=st.players[st.turn];
   const mp=st.phase==='monte'?st.players[st.monte[0]]:null;
   const vr=st.voidReq?` · Votazione per interrompere: ${st.voidReq.ok.length}/${st.players.filter(p=>!p.bot).length}`:'';
-  const status=(vr?'⛔ ':'')+(mp?(st.monte[0]===ms?'Non hai figure: decidi se andare a monte':`${mp.name} non ha figure e decide se andare a monte…`):st.phase!=='play'?'Fine mano':my&&st.plays<st.n?'Tocca a te! (primo giro: niente assi)':my?'Tocca a te! Gioca una carta':st.turn===ms?'Tocca a te':`Tocca a ${tp?tp.name:'…'}${tp&&tp.bot?' (sta pensando…)':''}`)+vr;
+  const status=(vr?'⛔ ':'')+(mp?(st.monte[0]===ms?'Non hai figure: puoi far rimescolare o giocare comunque':`${mp.name} non ha figure e decide se andare a monte…`):st.phase!=='play'?'Fine mano':my&&st.plays<st.n?'Tocca a te! (primo giro: niente assi)':my?'Tocca a te! Gioca una carta':st.turn===ms?'Tocca a te':`Tocca a ${tp?tp.name:'…'}${tp&&tp.bot?' (sta pensando…)':''}`)+vr;
   const k=mine.length;
   $('#gMe').className='me t'+teamOf(st,ms)+(st.turn===ms&&st.phase==='play'?' turn':'');
-  $('#gMe').innerHTML=`<div class="status${my?' go':''}">${giftBadge(ms,true)}${esc(status)}${n===4?`<span class="tag">Squadra ${TEAMN[teamOf(st,ms)]}</span>`:''}${st.ps&&st.ps[ms].scope?`<span class="tag" style="background:var(--red)">🧹${st.ps[ms].scope}</span>`:''}</div><div class="mrow"><div class="hand${my?' on':''}">${mine.map((c,i)=>{const off=i-(k-1)/2;const isNew=deal&&(newHand||(prevMine&&!prevMine.includes(c)));
+  $('#gMe').innerHTML=`<div class="status${my?' go':''}">${giftBadge(ms,true)}${esc(status)}${n===4?`<span class="tag">Squadra ${TEAMN[teamOf(st,ms)]}</span>`:''}${st.dealer===ms?'<span class="chiudi">🔚 Sei il chiudifila</span>':''}${st.ps&&st.ps[ms].scope?`<span class="tag" style="background:var(--red)">🧹${st.ps[ms].scope}</span>`:''}</div><div class="mrow"><div class="hand${my?' on':''}">${mine.map((c,i)=>{const off=i-(k-1)/2;const isNew=deal&&(newHand||(prevMine&&!prevMine.includes(c)));
     return cardHTML(c,`tabindex="${my?0:-1}" style="--r:${off*2}deg;--y:${Math.abs(off)*2}px"`).replace('class="card','class="card'+(isNew?' deal':'')+(aceLocked(st,c)?' no':''))}).join('')}</div>${pileHTML(st,teamOf(st,ms))}</div><div class="sortb"><button class="qbtn" id="bQuick">⚡ Frasi</button><button class="ghost" data-sort="val">↑ <span class="hm2">Dal più </span>piccolo</button><button class="ghost" data-sort="suit">♦ <span class="hm2">Per </span>seme</button><span class="note">oppure trascina le carte</span><button class="ghost" id="bMyProf">👤<span class="hm2"> Profilo</span></button>${st.dealer!==ms?'<button class="ghost" id="bTip">💶 Mancia<span class="hm2"> al mazziere</span> 1 €</button>':''}</div>`;
   $$('#gMe [data-sort]').forEach(b=>b.onclick=()=>sortHand(b.dataset.sort));$('#bMyProf').onclick=()=>openProfile(ms);$('#bQuick').onclick=quickMenu;{const bt=$('#bTip');if(bt)bt.onclick=tipDealer}dragSetup(my);
   {const hd=$('#gMe .hand'),cs=$$('.card',hd);if(cs.length>1){const cw=cs[0].offsetWidth,pw=($('#gMe .pile')||{}).offsetWidth||0,avail=Math.min($('#gMe').clientWidth,1100)-pw-70;hd.style.setProperty('--ov',Math.min(10,(avail-cw*cs.length)/(cs.length-1))+'px')}}
@@ -764,7 +767,7 @@ function tick(){const st=G.st;if(!st)return;clearTimeout(G.botT);
   if(st.phase==='play'){const p=st.players[st.turn];if(p.bot&&(ctl()||backup())){const v=st.v,gid=st.gameId,delay=ctl()?(800+Math.random()*700)*Math.max(SPEED,.4):9000+G.mySeat*1500;G.botT=setTimeout(()=>{const s=G.st;if(!s||s.v!==v||s.gameId!==gid)return;const m=botMove(s,s.turn);const ns=play(s,s.turn,m.card,m.opt);if(ns&&m.say&&(Math.random()<.5||/Scopa|settebello|pigliatutto/.test(m.say)))ns.log.say=m.say;commit(ns)},delay)}}
   else if(st.phase==='monte'){const s=st.monte[0],p=st.players[s];
     if(p.bot&&(ctl()||backup())){const v=st.v,gid=st.gameId;G.botT=setTimeout(()=>{const x=G.st;if(!x||x.v!==v||x.gameId!==gid)return;commit(monte(x,s,botMonte(x,s)))},ctl()?1400*Math.max(SPEED,.4):9000+G.mySeat*1500)}
-    else if(s===G.mySeat){modal(`<h3>Partita a monte?</h3><p class="note">Nelle tue 10 carte non ci sono figure (J, Q, K). Puoi dichiarare la partita a monte e far ridistribuire, oppure giocare comunque.</p><div class="mact"><button class="ghost" id="mPlay">Gioco comunque</button><button class="red" id="mMonte">A monte</button></div>`,'monte');
+    else if(s===G.mySeat){modal(`<h3>Partita a monte?</h3><p class="note">Nelle tue 10 carte non ci sono figure (J, Q, K). Puoi far <b>rimescolare e ridare le carte</b> (partita a monte), oppure decidere di <b>giocare comunque, sotto la tua responsabilità</b>. La scelta è solo tua.</p><div class="mact"><button class="ghost" id="mPlay">Gioco comunque</button><button class="red" id="mMonte">🔀 Rimescola le carte</button></div>`,'monte');
       $('#mPlay').onclick=()=>{closeModal();commit(monte(G.st,G.mySeat,false))};$('#mMonte').onclick=()=>{closeModal();commit(monte(G.st,G.mySeat,true))}}}
   else if(st.phase==='handEnd')summary(st);
   else if(st.phase==='over')over(st)}
