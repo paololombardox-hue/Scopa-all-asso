@@ -6,7 +6,7 @@
 <title>Scopa all'Asso</title>
 <meta name="claude:search" content="Gioco di carte Scopa all'Asso (asso piglia tutto) con carte da poker francesi, giocabile contro il computer o online fino a 4 giocatori con un codice stanza. Tavolo verde animato con carte che volano, punteggio di carte, denari, settebello, primiera e scope. Fiches virtuali simboliche da vincere al casinò con slot machine, ruota della fortuna e alta o bassa.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Outfit:wght@400;600;800&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Great+Vibes&family=Outfit:wght@400;600;800&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: sala da gioco di paese, festosa e calda, come un tavolo verde sotto una lampada
    IDEA: il tavolo da gioco in panno verde, con mazzo, prese e fiches
@@ -78,6 +78,8 @@ input{font:inherit;font-size:16px;min-height:44px;padding:10px 14px;border-radiu
 .who2 b{display:block;font-size:14px;line-height:1.1}.who2 .coins{color:var(--gold);font-weight:800}
 .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(16px,3vw,36px);align-items:center;margin:clamp(14px,3vw,30px) 0}
 .hero h1{font:400 clamp(44px,7.5vw,86px)/.95 "Alfa Slab One",serif;margin:0;color:var(--gold);text-shadow:0 5px 0 #6b4a0b,0 14px 34px rgba(0,0,0,.5);text-wrap:balance}
+.credit{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 4px}.credit span{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:600}.credit b{font:400 clamp(44px,7vw,68px)/1 'Great Vibes',cursive;color:#ffe9a8;text-shadow:0 0 18px rgba(255,217,119,.55),0 3px 0 #6b4a0b;font-weight:400;animation:shine2 4s ease-in-out infinite}
+@keyframes shine2{50%{text-shadow:0 0 30px rgba(255,217,119,.9),0 3px 0 #6b4a0b}}
 .hero .sub{font-size:clamp(16px,1.8vw,19px);color:var(--mut);max-width:32em;margin:14px 0 0}
 .fan{position:relative;height:clamp(210px,28vw,320px);--cw:clamp(92px,12vw,140px)}
 .fan .card{position:absolute;left:50%;bottom:4%;transform-origin:50% 110%;animation:fanin 1s cubic-bezier(.2,.9,.3,1.2) both}
@@ -124,6 +126,7 @@ details.rules li{margin:5px 0;color:#e7efe9}
   <div class="hero">
     <div>
       <h1>Scopa all'Asso</h1>
+      <div class="credit"><span>Il produttore del gioco è</span><b>Pasha</b></div>
       <p class="sub">Con la Trinca, a coppie, contro il PC o online con gli amici. Scegli tu quanto mettere nel piatto e porta a casa la vincita: sono euro finti, solo per divertirsi.</p>
       <div class="login" id="acctForm"><div class="lbl">Entra con nome e PIN di 4 cifre (la prima volta ti registri e ricevi 100 €)</div><div class="row2"><input id="iName" maxlength="16" placeholder="Il tuo nome" autocomplete="nickname"><input id="iPin" maxlength="4" inputmode="numeric" placeholder="PIN" style="max-width:90px" type="password" autocomplete="off"><button id="bLogin">Entra</button></div><p class="note" style="margin-top:6px">Con lo stesso nome e PIN ritrovi i tuoi soldi su qualsiasi telefono.</p></div>
       <div id="acctIn" style="margin-top:18px;display:none;align-items:center;gap:12px;flex-wrap:wrap"><span style="font-size:19px">Bentornato, <b id="acctName" style="color:var(--gold)"></b>!</span><button class="ghost" id="bLogout">Cambia utente</button></div>
