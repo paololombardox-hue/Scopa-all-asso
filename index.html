@@ -165,6 +165,8 @@ details.rules li{margin:5px 0;color:#e7efe9}
 .lob{max-width:640px;margin:0 auto;padding:32px 16px;display:flex;flex-direction:column;gap:18px}
 .code{font:400 clamp(44px,12vw,72px)/1 "Alfa Slab One",serif;letter-spacing:.12em;color:var(--gold);text-align:center;text-shadow:0 4px 0 #6b4a0b}
 .plist{display:grid;gap:10px}
+.tcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tcol{border:2px solid var(--tc);background:linear-gradient(var(--tc2),rgba(0,0,0,.2));border-radius:16px;padding:10px;display:grid;gap:8px;align-content:start}.tcol h3{margin:0 0 2px;font-size:16px}.tcol .pl{flex-wrap:wrap;padding:8px 10px}.tcol .pl button{min-height:32px;padding:2px 8px;font-size:13px}.tcol .pl b{min-width:60px}
+@media(max-width:520px){.tcols{grid-template-columns:1fr}}
 .pl{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.28);border-radius:14px;padding:10px 14px}
 .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--gold);color:#2b1a00;flex:none}
 .pl b{flex:1}.pl small{color:var(--mut)}
@@ -840,7 +842,7 @@ function dbErr(e){console.error(e);const c=e&&e.code;toast(c==='permission-denie
 function writeRoom(d){G.wq=G.wq.then(()=>db.doc('rooms/'+G.code).set(d)).catch(dbErr);return G.wq}
 $('#bCreate').onclick=async()=>{ac();if(!db||needLogin())return;
   $('#bCreate').disabled=true;try{let code,ex;for(let i=0;i<5;i++){code=genCode();ex=await db.doc('rooms/'+code).get();if(!ex.exists)break}
-    await db.doc('rooms/'+code).set({code,host:uid,status:'lobby',seats:[{id:uid,name:myName(),bot:false}],target:opt.target,stake:opt.stake,state:'',t:Date.now()});openRoom(code)}catch(e){dbErr(e)}$('#bCreate').disabled=false};
+    await db.doc('rooms/'+code).set({code,host:uid,status:'lobby',seats:[{id:uid,name:myName(),bot:false,team:'B'}],target:opt.target,stake:opt.stake,state:'',t:Date.now()});openRoom(code)}catch(e){dbErr(e)}$('#bCreate').disabled=false};
 $('#bJoin').onclick=async()=>{ac();if(!db)return;const code=$('#iCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(code))return toast('Il codice ha 5 caratteri');
   if(needLogin())return;
   $('#bJoin').disabled=true;try{const s=await db.doc('rooms/'+code).get();if(!s.exists){toast('Stanza non trovata');return}const d=s.data();
@@ -855,22 +857,36 @@ function openRoom(code){G.mode='online';G.code=code;G.st=null;G.q=Promise.resolv
   G.unsub.push(db.doc('rooms/'+code).onSnapshot(snap=>{clearTimeout(lt);if(!snap.exists){if(!snap.metadata.fromCache){toast('La stanza non esiste più');leave()}return}
     const d=snap.data();G.room=d;G.isHost=d.host===uid;watchWallets(d.seats);
     if(G.isHost&&!G.pSub){G.pSub=1;G.unsub.push(db.collection(`rooms/${code}/players`).onSnapshot(qs=>{const r=G.room;if(!r||r.status!=='lobby'||!G.isHost)return;
-      const seats=r.seats.slice();let ch=false;for(const p of qs.docs){if(!seats.some(s=>s.id===p.id)&&seats.length<4&&!(r.kicked||[]).includes(p.id)){seats.push({id:p.id,name:String(p.data().name||'Giocatore').slice(0,16),bot:false});ch=true}}
+      const seats=r.seats.slice();let ch=false;for(const p of qs.docs){if(!seats.some(s=>s.id===p.id)&&seats.length<4&&!(r.kicked||[]).includes(p.id)){seats.push({id:p.id,name:String(p.data().name||'Giocatore').slice(0,16),bot:false,team:lessTeam(seats)});ch=true}}
       if(ch)writeRoom({...r,seats})},dbErr))}
     if(d.status==='lobby'){show('lobby');renderLobby(d)}
     else{const i=d.seats.findIndex(s=>s.id===uid);if(i<0){toast('La partita è già iniziata');leave();return}
       G.mySeat=i;if(!$('#game').classList.contains('on'))show('game');if(d.state){try{enqueue(JSON.parse(d.state))}catch(e){}}}},dbErr));}
-function renderLobby(d){const h=G.isHost;
-  $('#lPlayers').innerHTML=d.seats.map((s,i)=>`<div class="pl"><span class="av">${esc((s.name[0]||'?').toUpperCase())}</span><b>${esc(s.name)}${s.id===uid?' (tu)':''}</b><small>${s.bot?'computer':`<span data-wal="${esc(s.id)}">${walTxt(s.id)}</span>`}${i===0?' · host':''}${' · <span style="color:'+(i%2?'#ff8a8a':'#8ab8ff')+'">Squadra '+(i%2?'Rossa':'Blu')+'</span>'}</small>${h&&i>0?`<button class="ghost" data-x="${i}">Togli</button>`:''}</div>`).join('')+Array.from({length:4-d.seats.length},()=>'<div class="pl empty">Posto libero</div>').join('');
-  $$('#lPlayers [data-x]').forEach(b=>b.onclick=()=>{const i=+b.dataset.x,s=d.seats[i];writeRoom({...d,seats:d.seats.filter((_,k)=>k!==i),kicked:s.bot?(d.kicked||[]):[...(d.kicked||[]),s.id]})});
+const teamOfSeat=(d,s,i)=>s.team||(i%2?'R':'B');
+const lessTeam=seats=>{const b=seats.filter((x,i)=>teamOfSeat(null,x,i)==='B').length,r=seats.length-b;return b<=r?'B':'R'};
+function renderLobby(d){const h=G.isHost;const seats=d.seats.map((x,i)=>({...x,team:teamOfSeat(d,x,i),i}));
+  const col=tm=>{const list=seats.filter(x=>x.team===tm);const other=tm==='B'?'R':'B',full=n=>seats.filter(x=>x.team===n).length>=2;
+    return `<div class="tcol t${tm==='B'?0:1}"><h3>${tm==='B'?'🔵 Squadra Blu':'🔴 Squadra Rossa'}</h3>${list.map(x=>`<div class="pl"><span class="av">${esc((x.name[0]||'?').toUpperCase())}</span><b>${esc(x.name)}${x.id===uid?' (tu)':''}</b><small>${x.bot?'computer':`<span data-wal="${esc(x.id)}">${walTxt(x.id)}</span>`}${x.i===0?' · host':''}</small>
+      ${(x.id===uid||h)&&!full(other)?`<button class="ghost" data-mv="${esc(x.id)}" title="Sposta nell'altra squadra">⇄ ${other==='B'?'Blu':'Rossa'}</button>`:''}${h&&x.i>0?`<button class="ghost" data-x="${x.i}">✕</button>`:''}</div>`).join('')}
+      ${Array.from({length:2-list.length},()=>`<div class="pl empty">Posto libero ${!seats.some(x=>x.id===uid&&x.team===tm)&&seats.some(x=>x.id===uid)?`<button class="ghost" data-join="${tm}">Siediti qui</button>`:''}${h?`<button class="ghost" data-bot="${tm}">+ PC</button>`:''}</div>`).join('')}</div>`};
+  $('#lPlayers').innerHTML=`<div class="tcols">${col('B')}${col('R')}</div><p class="note" style="text-align:center">I compagni di squadra siedono uno di fronte all'altro. I posti vuoti, all'inizio, li prende il PC.</p>`;
+  const move=(id,to)=>teamWrite(seats=>{const x=seats.find(z=>z.id===id);if(!x)return null;const tgt=to||(teamOfSeat(null,x,seats.indexOf(x))==='B'?'R':'B');if(seats.filter((z,k)=>teamOfSeat(null,z,k)===tgt).length>=2)return null;seats.forEach((z,k)=>z.team=teamOfSeat(null,z,k));x.team=tgt;return seats});
+  $$('#lPlayers [data-mv]').forEach(b=>b.onclick=()=>move(b.dataset.mv));
+  $$('#lPlayers [data-join]').forEach(b=>b.onclick=()=>move(uid,b.dataset.join));
+  $$('#lPlayers [data-bot]').forEach(b=>b.onclick=()=>teamWrite(seats=>{if(seats.length>=4)return null;const used=seats.map(z=>z.name);const nm=BOTN.find(n=>!used.includes(n+' (PC)'))||'CPU';seats.forEach((z,k)=>z.team=teamOfSeat(null,z,k));seats.push({id:'cpu'+rid(),name:nm+' (PC)',bot:true,team:b.dataset.bot});return seats}));
+  $$('#lPlayers [data-x]').forEach(b=>b.onclick=()=>{const i=+b.dataset.x,x=d.seats[i];writeRoom({...d,seats:d.seats.filter((_,k)=>k!==i),kicked:x.bot?(d.kicked||[]):[...(d.kicked||[]),x.id]})});
   $('#lHost').style.display=h?'flex':'none';
   $$('[data-k="ltarget"] button').forEach(b=>b.classList.toggle('on',+b.dataset.v===d.target));$('#lStakes').innerHTML=stakeBtns(d.stake);
   $('#bStart').disabled=false;$('#bStart').textContent=d.seats.length<4?'Inizia (posti liberi al PC)':'Inizia la partita';$('#bAddBot').disabled=d.seats.length>=4;
-  $('#lWait').textContent=h?(d.seats.length<2?'Si gioca in 4 a coppie: Squadra Blu (posti 1 e 3) contro Squadra Rossa (posti 2 e 4). I posti vuoti li prende il PC.':'Pronti! Squadra Blu (posti 1 e 3) contro Squadra Rossa (posti 2 e 4).'):`In attesa che ${d.seats[0]?d.seats[0].name:'l\'host'} inizi la partita… Posta: ${eur(d.stake)}, ${d.target?'a '+d.target+' punti':'partita secca'}.`}
+  $('#lWait').textContent=h?'Scegli le squadre: tocca ⇄ per spostare un giocatore, oppure lascia che ognuno scelga da sé. Poi premi Inizia.':`Scegli la tua squadra con ⇄ o "Siediti qui". In attesa che ${d.seats[0]?d.seats[0].name:'l\'host'} inizi… Posta: ${eur(d.stake)}, ${d.target?'a '+d.target+' punti':'partita secca'}.`}
+function teamWrite(fn){if(!db||!G.code)return;const ref=db.doc('rooms/'+G.code);G.wq=G.wq.then(()=>db.runTransaction(async tx=>{const sn=await tx.get(ref);const d=sn.data();if(!d||d.status!=='lobby')return;const seats=fn(d.seats.map(x=>({...x})));if(!seats)throw{code:'full'};tx.update(ref,{seats,t:Date.now()})})).catch(e=>{if(e&&e.code==='full')toast('Quella squadra è già al completo');else dbErr(e)})}
+function arrangeTeams(seats){const B=seats.filter((x,i)=>teamOfSeat(null,x,i)==='B'),Rr=seats.filter((x,i)=>teamOfSeat(null,x,i)==='R');const used=seats.map(x=>x.name);const names=shuffle(BOTN.slice()).filter(n=>!used.includes(n+' (PC)'));
+  const fill=a=>{while(a.length<2)a.push({id:'cpu'+rid(),name:(names.shift()||'CPU')+' (PC)',bot:true});return a};fill(B);fill(Rr);
+  return [B[0],Rr[0],B[1],Rr[1]].map((x,i)=>({...x,team:i%2?'R':'B'}))}
 function lobbySet(k,v){if(G.isHost&&G.room)writeRoom({...G.room,[k]:v})}
-$('#bAddBot').onclick=()=>{const d=G.room;if(!d||d.seats.length>=4)return;const used=d.seats.map(s=>s.name);const nm=BOTN.find(n=>!used.includes(n+' (PC)'))||'CPU';writeRoom({...d,seats:[...d.seats,{id:'cpu'+rid(),name:nm+' (PC)',bot:true}]})};
+$('#bAddBot').onclick=()=>teamWrite(seats=>{if(seats.length>=4)return null;const used=seats.map(z=>z.name);const nm=BOTN.find(n=>!used.includes(n+' (PC)'))||'CPU';seats.forEach((z,k)=>z.team=teamOfSeat(null,z,k));seats.push({id:'cpu'+rid(),name:nm+' (PC)',bot:true,team:lessTeam(seats)});return seats});
 function fillBots(seats){const s=seats.slice();const used=s.map(x=>x.name);for(const n of shuffle(BOTN.slice())){if(s.length>=4)break;if(!used.includes(n+' (PC)'))s.push({id:'cpu'+rid(),name:n+' (PC)',bot:true})}return s}
-$('#bStart').onclick=()=>{const d=G.room;if(!d)return;if(d.stake>coins)return toast('Non hai abbastanza soldi: passa dalla Banca nel Casinò!');ac();const seats=fillBots(d.seats);G.wq.then(()=>commit(newGame(seats,{target:d.target,stake:d.stake}),{seats}))};
+$('#bStart').onclick=()=>{const d=G.room;if(!d)return;if(d.stake>coins)return toast('Non hai abbastanza soldi: passa dalla Banca nel Casinò!');ac();const seats=arrangeTeams(d.seats);G.wq.then(()=>commit(newGame(seats,{target:d.target,stake:d.stake}),{seats}))};
 $('#bCopy').onclick=()=>{navigator.clipboard?.writeText(G.code||'').then(()=>toast('Codice copiato'),()=>toast('Codice: '+G.code))};
 $('#bLobExit').onclick=async()=>{const d=G.room;if(d&&d.status==='lobby'&&!G.isHost){db.doc(`rooms/${G.code}/players/${uid}`).delete().catch(()=>{});writeRoom({...d,seats:d.seats.filter(s=>s.id!==uid)}).catch(()=>{})}leave()};
 
