@@ -533,27 +533,61 @@ function worth(x){let w=1.2;if(x==='7D')w+=25;if(su(x)==='D'){w+=2.5;const i=RK.
 const SCOPA_W=25;
 function unknownFor(st,seat){const k=new Set([...st.hands[seat],...st.table,...st.caps.flat()]);return fullDeck().filter(c=>!k.has(c))}
 function pHas(U,k,h){if(k<=0||h<=0)return 0;let p=1;for(let i=0;i<h;i++){if(U-i<=0)return 1;p*=Math.max(0,(U-k-i)/(U-i))}return 1-p}
-function replyRisk(st,seat,table,unk,aceOpen){const opp=(seat+1)%st.n,h=st.hands[opp].length;if(!h)return 0;const U=unk.length;const g=[];
+function replyRisk(st,seat,table,unk,aceOpen,W){W=W||worth;const opp=(seat+1)%st.n,h=st.hands[opp].length;if(!h)return 0;const U=unk.length;const g=[];
   for(let v=1;v<=10;v++){const k=unk.filter(c=>val(c)===v).length;if(!k)continue;let gain=0;
-    if(v===1){if(!aceOpen||!table.length)continue;gain=table.reduce((a,x)=>a+worth(x),0)+2.7}
-    else{const ops=options(RK[v-1]+'X',table);if(!ops.length)continue;gain=Math.max(...ops.map(tk=>tk.reduce((a,x)=>a+worth(x),0)+2.5+(tk.length===table.length?SCOPA_W:0)))}
+    if(v===1){if(!aceOpen||!table.length)continue;gain=table.reduce((a,x)=>a+W(x),0)+2.7}
+    else{const ops=options(RK[v-1]+'X',table);if(!ops.length)continue;gain=Math.max(...ops.map(tk=>tk.reduce((a,x)=>a+W(x),0)+2.5+(tk.length===table.length?SCOPA_W:0)))}
     g.push(pHas(U,k,h)*gain)}
   g.sort((a,b)=>b-a);return (g[0]||0)*.75+(g[1]||0)*.25}
-function botMove(st,seat){const h=st.hands[seat],left=st.hands.reduce((a,x)=>a+x.length,0),unk=unknownFor(st,seat),aceOpen=st.plays+1>=st.n;
-  const sumT=st.table.reduce((a,x)=>a+val(x),0);let best=null;
-  const consider=(c,oi,score,say)=>{score+=Math.random()*.6;if(!best||score>best.s)best={card:c,opt:oi,s:score,say}};
+function botMove(st,seat){return hybMove(st,seat)}
+function hybMove(st,seat){const h=st.hands[seat],t=teamOf(st,seat),left=st.hands.reduce((a,x)=>a+x.length,0),unk=unknownFor(st,seat),aceOpen=st.plays+1>=st.n;
+  const N=teamNeeds(st,t),No=teamNeeds(st,1-t>=0?(st.n===4?1-t:(t+1)%st.n):0);const W=x=>wCard(x,N);const Wr=x=>Math.max(wCard(x,No),wCard(x,N)*.6);
+  const last=st.deck.length===0&&left<=st.n;let best=null;const consider=(c,oi,score,m)=>{score+=Math.random()*.4;if(!best||score>best.s)best={card:c,opt:oi,s:score,m}};
   for(const c of h){if(aceLocked(st,c))continue;
-    if(rk(c)==='A'){if(st.table.length){const g=st.table.reduce((a,x)=>a+worth(x),0)+worth(c);const cost=left>12?9:left>5?5:1;
-        consider(c,0,g-cost,st.table.length>=4||st.table.includes('7D')?'Asso pigliatutto! Questo tavolo è mio.':'Uso l\'asso adesso, conviene.')}
-      else consider(c,0,worth(c)-(left>8?11:2),c==='AD'?'Metto al sicuro l\'asso di denari per la trinca.':'Tavolo vuoto: l\'asso va nelle mie prese.');continue}
+    if(rk(c)==='A'){if(st.table.length){const g=st.table.reduce((a,x)=>a+W(x),0)+W(c);const cost=left>12?9:left>5?5:1;consider(c,0,g-cost,{taken:st.table,ace:1})}
+      else consider(c,0,W(c)-(left>8?11:2),{taken:[],ace:1});continue}
     const ops=options(c,st.table);
-    if(ops.length)ops.forEach((tk,oi)=>{const after=st.table.filter(x=>!tk.includes(x));const scopa=!after.length;
-      const g=worth(c)+tk.reduce((a,x)=>a+worth(x),0)+(scopa?SCOPA_W:0);const r=replyRisk(st,seat,after,unk,aceOpen);
-      const say=scopa?'Scopa!':tk.includes('7D')||c==='7D'?'Il settebello è mio!':[c,...tk].filter(x=>su(x)==='D'&&RK.indexOf(rk(x))<=3).length?'Mi servono questi denari per la trinca.':r>8?'Prendo, anche se vi lascio qualcosa…':'Prendo e non vi lascio niente di buono.';
-      consider(c,oi,g-r*.9,say)});
-    else{const after=[...st.table,c];const r=replyRisk(st,seat,after,unk,aceOpen);const sum=sumT+val(c);
-      consider(c,0,-worth(c)*.9-r*.9,sum>10?'Lascio il tavolo sopra il 10: niente scopa per voi.':r<3?'Butto una carta che non vi serve.':'Non posso prendere, scelgo il male minore.')}}
-  return best}
+    if(ops.length)ops.forEach((tk,oi)=>{const after=st.table.filter(x=>!tk.includes(x));const scopa=!after.length;let g=W(c)+tk.reduce((a,x)=>a+W(x),0)+(scopa?SCOPA_W:0);
+      if(left<=4&&after.length)g+=after.reduce((a,x)=>a+W(x),0)*.5;const r=replyRisk(st,seat,after,unk,aceOpen,Wr);consider(c,oi,g-r*1.3,{taken:tk,after})});
+    else{const after=[...st.table,c];const r=replyRisk(st,seat,after,unk,aceOpen,Wr);const seen=unk.filter(x=>val(x)===val(c)).length===0?2:0;consider(c,0,-W(c)*.9-r*1.3+seen,{taken:[],after})}}
+  const b=best,m=b.m||{};const scopa=!m.ace&&m.taken&&m.taken.length&&m.after&&!m.after.length,sette=b.card==='7D'||(m.taken||[]).includes('7D');
+  b.say=scopa?pickL(['Scopa! Imparate. 🧹','Scopa! Questa è scuola. 😎','E scopa! Chi è il maestro? 🧹']):sette?pickL(['Il settebello è mio! 💎','Settebello a casa! Grazie. 😏']):m.ace&&(m.taken||[]).length>=3?pickL(['Asso pigliatutto! Tutto mio. 🅰️','Pulizia generale! 🧽']):(m.taken||[]).length?pickL(['Calcolato tutto. 🧠','Lo sapevo che stava lì. 😏','Conto le carte, io.','Prendo e vi lascio a secco.']):pickL(['Vediamo chi ha il coraggio di prendere… 😈','Questa non vi serve, fidatevi.','Lascio il tavolo pesante, niente scopa.','Socio, tieniti pronto. 😉']);
+  return b}
+function teamNeeds(st,t){const C=st.caps,mine=C[t],T=C.length;const oth=C.filter((_,i)=>i!==t).flat();
+  const den=c=>c.filter(x=>su(x)==='D').length;let chain=0;for(const r of RK){if(mine.includes(r+'D'))chain++;else break}
+  const sev={};for(const s2 of SU)sev[s2]=Math.max(0,...mine.filter(x=>su(x)===s2).map(x=>PRIM[rk(x)]));
+  return{cardsDone:mine.length>=21||oth.length>=21,denDone:den(mine)>=6||den(oth)>=6,chain,sev}}
+function wCard(x,N){let w=N.cardsDone?.25:1.1;if(x==='7D')w+=26;
+  if(su(x)==='D'){w+=N.denDone?.3:2.6;const r=RK.indexOf(rk(x));if(r===N.chain)w+=N.chain===2?60:N.chain>=3?25:7;else if(r<3&&N.chain<3)w+=3}
+  const pv=PRIM[rk(x)];if(pv>(N.sev[su(x)]||0))w+=rk(x)==='7'?4.5:rk(x)==='6'?2.5:rk(x)==='A'?1.6:.4;return w}
+function sampleHands(st,seat){const unk=shuffle(unknownFor(st,seat));const H=st.hands.map((h,i)=>i===seat?h.slice():[]);let k=0;
+  for(let i=0;i<st.n;i++)if(i!==seat){const n=st.hands[i].length;H[i]=unk.slice(k,k+n);k+=n}return H}
+function quickPick(st,seat,hand,table,plays,Nn){let best=null;const lastAll=false;
+  for(const c of hand){if(rk(c)==='A'&&plays<st.n)continue;let g,after,sc=false;
+    if(rk(c)==='A'){if(table.length){g=table.reduce((a,x)=>a+wCard(x,Nn),0)+wCard(c,Nn)-6;after=[]}else{g=wCard(c,Nn)-9;after=[]}}
+    else{const ops=options(c,table);if(ops.length){let bo=null;for(const tk of ops){const v=tk.reduce((a,x)=>a+wCard(x,Nn),0)+wCard(c,Nn)+(tk.length===table.length?25:0);if(!bo||v>bo.v)bo={v,tk}}g=bo.v;after=table.filter(x=>!bo.tk.includes(x));sc=!after.length}
+      else{g=-wCard(c,Nn)*.8-(table.reduce((a,x)=>a+val(x),0)+val(c)<=10?6:0);after=[...table,c]}}
+    if(!best||g>best.g)best={c,g,after}}
+  if(!best){const c=hand[0];return{c,g:0,after:rk(c)==='A'?[]:[...table,c]}}return best}
+function proMove(st,seat){const h=st.hands[seat],t=teamOf(st,seat),N=st.caps.map((_,i)=>teamNeeds(st,i));
+  const left=st.hands.reduce((a,x)=>a+x.length,0);const cands=[];
+  for(const c of h){if(aceLocked(st,c))continue;
+    if(rk(c)==='A'){cands.push({c,oi:0,taken:st.table.slice(),after:[],ace:true});continue}
+    const ops=options(c,st.table);if(ops.length)ops.forEach((tk,oi)=>cands.push({c,oi,taken:tk,after:st.table.filter(x=>!tk.includes(x))}));
+    else cands.push({c,oi:0,taken:[],after:[...st.table,c]})}
+  if(!cands.length)return{card:h[0],opt:0,say:''};
+  const S=Math.max(18,Math.min(48,Math.floor(900/cands.length)));
+  for(const m of cands){let my=0;if(m.taken.length||m.ace){my=m.taken.reduce((a,x)=>a+wCard(x,N[t]),0)+wCard(m.c,N[t]);if(!m.ace&&!m.after.length)my+=25;if(m.ace)my-=left>12?7:left>5?3:0}
+    else my=-wCard(m.c,N[t])*.25;
+    let tot=0;for(let k=0;k<S;k++){const H=sampleHands(st,seat);H[seat]=H[seat].filter(x=>x!==m.c);let table=m.after,plays=st.plays+1,v=0;
+      for(let d=1;d<st.n;d++){const ps=(seat+d)%st.n;if(!H[ps].length)break;const pt=teamOf(st,ps);const q=quickPick(st,ps,H[ps],table,plays,N[pt]);H[ps]=H[ps].filter(x=>x!==q.c);table=q.after;plays++;v+=(pt===t?.85:-1)*Math.max(0,q.g)}
+      tot+=v}
+    m.score=my+tot/S+Math.random()*.3}
+  cands.sort((a,b)=>b.score-a.score);const b=cands[0];
+  const scopa=!b.ace&&b.taken.length&&!b.after.length,sette=b.c==='7D'||b.taken.includes('7D');
+  const say=scopa?pickL(['Scopa! Imparate. 🧹','Scopa! Questa è scuola. 😎','E scopa! Chi è il maestro? 🧹']):sette?pickL(['Il settebello è mio! 💎','Settebello a casa! Grazie. 😏']):b.ace&&b.taken.length>=3?pickL(['Asso pigliatutto! Tutto mio. 🅰️','Pulizia generale! 🧽']):b.taken.length?pickL(['Calcolato tutto. 🧠','Lo sapevo che stava lì. 😏','Conto le carte, io.','Prendo e vi lascio a secco.']):pickL(['Vediamo chi ha il coraggio di prendere… 😈','Questa non vi serve, fidatevi.','Lascio il tavolo pesante, niente scopa.','Socio, tieniti pronto. 😉']);
+  return{card:b.c,opt:b.oi,s:b.score,say}}
+const pickL=a=>a[Math.floor(Math.random()*a.length)];
 </script>
 
 <script>
@@ -671,12 +705,12 @@ function payout(st){return st.stake*st.n/(st.n===4?2:1)}
 async function applyState(ns){const prev=G.st,same=prev&&prev.gameId===ns.gameId;
   if(same&&ns.v<=prev.v)return;
   {const k=$('#modal').dataset.k;if(k&&k!==ns.phase)closeModal()}clearTimeout(G.autoT);
-  if(!same){closeModal();G.gifts={};const paid=LS.get('paid',[]);if(ns.stake&&!paid.includes(ns.gameId)){addCoins(-ns.stake);LS.set('paid',[...paid.slice(-30),ns.gameId])}}
+  clearTimeout(G.idleT);if(!same){closeModal();G.gifts={};{const bs=ns.players.map((p,i)=>i).filter(i=>ns.players[i].bot);if(bs.length&&(G.mode==='local'||G.isHost))setTimeout(()=>botSay(pickL(bs),'start'),3200)}const paid=LS.get('paid',[]);if(ns.stake&&!paid.includes(ns.gameId)){addCoins(-ns.stake);LS.set('paid',[...paid.slice(-30),ns.gameId])}}
   G.st=ns;G.busy=true;
   const L=ns.log;let cnt=null;
   if(same&&L&&L.v===ns.v&&(L.vreq!=null||L.vvote!=null)){const nm=i=>ns.players[i].name.replace(' (PC)','');if(L.vreq!=null)toast(`${nm(L.vreq)} propone di interrompere la partita e ridare i soldi`,4000);else if(!L.yes)toast(`${nm(L.vvote)} non vuole interrompere: si continua`,4000)}
   else if(same&&L&&L.v===ns.v&&L.monte!=null){if(L.declared){banner('A MONTE!','asso');sfx.lose();await wait(900)}else toast(ns.players[L.monte].name+' gioca comunque')}
-  else if(same&&L&&L.v===ns.v){if(L.say)bubble(L.seat,L.say);await animMove(prev,ns);cnt=prev.hands.map(h=>h.length);cnt[L.seat]--}
+  else if(same&&L&&L.v===ns.v){if(L.say)bubble(L.seat,L.say);await animMove(prev,ns);botReact(prev,ns);if(ns.phase==='handEnd'||ns.phase==='over')botHandEnd(ns);cnt=prev.hands.map(h=>h.length);cnt[L.seat]--}
   const newHand=!same||ns.hand!==prev.hand||!!(L&&L.declared);if(newHand)G.ord=null;
   if(!same&&ns.stake){render(ns,{newHand:true});potRender(0);await wait(300);await betAnim(ns)}
   render(ns,{newHand,cnt,prevMine:same&&!newHand?prev.hands[G.mySeat]:null});
@@ -764,6 +798,7 @@ function tick(){const st=G.st;if(!st)return;clearTimeout(G.botT);
   if(st.phase==='void')return voided(st);
   if(st.voidReq&&!st.players[G.mySeat].bot&&!st.voidReq.ok.includes(G.mySeat)){const by=st.players[st.voidReq.by].name.replace(' (PC)','');modal(`<h3>Interrompere la partita?</h3><p class="note"><b>${esc(by)}</b> propone di fermare la partita adesso. Se tutti accettano, ognuno si riprende la sua posta di ${eur(st.stake)} e nessuno vince o perde.</p><div class="mact"><button class="ghost" id="vNo">No, continuiamo</button><button class="red" id="vYes">Sì, interrompi</button></div>`,'vote');
     $('#vNo').onclick=()=>{closeModal();commit(voteVoid(G.st,G.mySeat,false))};$('#vYes').onclick=()=>{closeModal();commit(voteVoid(G.st,G.mySeat,true))}}
+  if(st.phase==='play'&&!st.players[st.turn].bot&&ctl()){const v=st.v;G.idleT=setTimeout(()=>{if(G.st&&G.st.v===v){const opp=botsOf(G.st,i=>teamOf(G.st,i)!==teamOf(G.st,G.st.turn));if(opp.length)botSay(pickL(opp),'idle')}},16000)}
   if(st.phase==='play'){const p=st.players[st.turn];if(p.bot&&(ctl()||backup())){const v=st.v,gid=st.gameId,delay=ctl()?(800+Math.random()*700)*Math.max(SPEED,.4):9000+G.mySeat*1500;G.botT=setTimeout(()=>{const s=G.st;if(!s||s.v!==v||s.gameId!==gid)return;const m=botMove(s,s.turn);const ns=play(s,s.turn,m.card,m.opt);if(ns&&m.say&&(Math.random()<.5||/Scopa|settebello|pigliatutto/.test(m.say)))ns.log.say=m.say;commit(ns)},delay)}}
   else if(st.phase==='monte'){const s=st.monte[0],p=st.players[s];
     if(p.bot&&(ctl()||backup())){const v=st.v,gid=st.gameId;G.botT=setTimeout(()=>{const x=G.st;if(!x||x.v!==v||x.gameId!==gid)return;commit(monte(x,s,botMonte(x,s)))},ctl()?1400*Math.max(SPEED,.4):9000+G.mySeat*1500)}
@@ -959,6 +994,26 @@ function ribbon(t1,t2){const r=document.createElement('div');r.className='ribbon
   r.animate([{opacity:0,transform:'translate(-50%,-50%) scaleX(.2)'},{opacity:1,transform:'translate(-50%,-50%) scaleX(1.05)',offset:.15},{opacity:1,transform:'translate(-50%,-50%) scaleX(1)',offset:.85},{opacity:0,transform:'translate(-50%,-50%) scale(1.1)'}],{duration:3200*Math.max(SPEED,.5)}).onfinish=()=>r.remove();
   const rr=r.getBoundingClientRect();for(let i=0;i<26;i++){const sp=document.createElement('div');sp.className='spark';sp.textContent='✦';const x=innerWidth/2+(Math.random()-.5)*Math.min(innerWidth,700),y=innerHeight*.44+(Math.random()-.5)*260;sp.style.cssText=`left:${x}px;top:${y}px;font-size:${10+Math.random()*26}px`;document.body.appendChild(sp);
     sp.animate([{opacity:0,transform:'scale(.2) rotate(0)'},{opacity:1,transform:'scale(1.2) rotate(45deg)',offset:.4},{opacity:0,transform:'scale(.4) rotate(90deg)'}],{duration:900+Math.random()*900,delay:Math.random()*1800,fill:'both'}).onfinish=()=>sp.remove()}}
+/* ---------- bot trash talk ---------- */
+const TALK={
+ start:['Preparatevi a perdere! 😈','Oggi vi spenno tutti. 💸','Vediamo cosa sapete fare, dilettanti.','Pronti a piangere? 😏','Io a scopa non perdo mai. Mai.','Mettetevi comodi, sarà lunga… per voi. 😎'],
+ oppScopa:['Mannaggia! Ma che fortuna sfacciata! 😤','Ma come hai fatto?! 😡','Ok, adesso mi arrabbio sul serio. 🔥','Fortuna del principiante…','Non finisce qui, te lo giuro! 😠','Ma chi ti ha insegnato a giocare?! 🙄','Scopa?! Ma dai… 🤬'],
+ mateScopa:['Grande socio! 🙌','Così si gioca, bravo! 💪','Ecco, adesso ragioniamo. 😎','Questo è il mio socio! 🔥'],
+ oppSette:['Il mio settebello… 😭','Ridammelo subito! 😠','Il settebello no, eh! 😤'],
+ oppAce:['Ma no! Proprio adesso l\'asso?! 😡','Che cattiveria… 😤','E vabbè, tienitele tutte! 🙄'],
+ winHand:['Troppo facile! 😎','Ve l\'avevo detto. 😏','Un\'altra lezione gratis. 📚'],
+ loseHand:['Questa mano l\'avete rubata. 😤','Rivincita subito! 🔥','Ok, mi sono distratto. Adesso si fa sul serio.'],
+ idle:['Allora? Dormi? 😴','Sbrigati, che si fa notte! ⏰','Ci pensi ancora? Tanto perdi. 😏','Oh, gioca! 🙄']};
+function botSay(seat,kind){const st=G.st;if(!st||!ctl())return;const p=st.players[seat];if(!p||!p.bot)return;sendEvent({type:'chat',from:p.id,text:pickL(TALK[kind])})}
+function botsOf(st,f){return st.players.map((p,i)=>i).filter(i=>st.players[i].bot&&f(i))}
+function botReact(prev,ns){const L=ns.log;if(!L||!ctl()||L.seat==null)return;const t=teamOf(ns,L.seat);
+  const opp=botsOf(ns,i=>teamOf(ns,i)!==t),mate=botsOf(ns,i=>teamOf(ns,i)===t&&i!==L.seat);
+  if(L.scopa){if(opp.length&&Math.random()<.85)setTimeout(()=>botSay(pickL(opp),'oppScopa'),1200);if(mate.length&&Math.random()<.5)setTimeout(()=>botSay(pickL(mate),'mateScopa'),2400);return}
+  if(L.card==='7D'||(L.taken||[]).includes('7D')){if(opp.length&&Math.random()<.7)setTimeout(()=>botSay(pickL(opp),'oppSette'),1200);return}
+  if(L.ace&&(L.taken||[]).length>=3&&opp.length&&Math.random()<.6)setTimeout(()=>botSay(pickL(opp),'oppAce'),1200)}
+function botHandEnd(st){if(!ctl()||!st.summary)return;const p=st.summary.pts;if(p[0]===p[1])return;const w=p[0]>p[1]?0:1;
+  const ws=botsOf(st,i=>teamOf(st,i)===w),ls=botsOf(st,i=>teamOf(st,i)!==w);if(ws.length&&Math.random()<.6)setTimeout(()=>botSay(pickL(ws),'winHand'),900);if(ls.length&&Math.random()<.7)setTimeout(()=>botSay(pickL(ls),'loseHand'),2000)}
+
 /* ---------- tips & transfers ---------- */
 function sendMoney(ts,amt,type){const st=G.st;if(!st||ts===G.mySeat)return;if(amt>coins)return toast('Non hai abbastanza soldi');addCoins(-amt);saveStats();sendEvent({type,from:st.players[G.mySeat].id,to:st.players[ts].id,item:amt,g:st.gameId})}
 function tipDealer(){const st=G.st;if(!st)return;if(st.dealer===G.mySeat)return toast('Il mazziere sei tu!');sendMoney(st.dealer,100,'tip')}
