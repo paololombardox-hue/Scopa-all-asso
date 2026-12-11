@@ -123,8 +123,8 @@ details.rules li{margin:5px 0;color:#e7efe9}
   <div class="setp">
     <div class="panel"><h2>Quanto giochi?</h2><p>Ognuno dei 4 giocatori mette questa cifra nel piatto: la coppia che vince se lo divide.</p>
       <div class="seg stakes" data-k="stake" id="hStakes"></div><p class="note" id="stakeInfo"></p></div>
-    <div class="panel"><h2>A quanti punti?</h2><p>Vince la prima coppia che arriva al punteggio.</p>
-      <div class="seg" data-k="target"><button data-v="11">11 punti</button><button data-v="21" class="on">21 punti</button><button data-v="31">31 punti</button></div></div>
+    <div class="panel"><h2>A quanti punti?</h2><p>Vince la prima coppia che arriva al punteggio. Con la partita secca si gioca una sola mano: chi fa più punti vince (in parità, mano di spareggio).</p>
+      <div class="seg" data-k="target"><button data-v="0">⚡ Partita secca</button><button data-v="11">11 punti</button><button data-v="21" class="on">21 punti</button><button data-v="31">31 punti</button></div></div>
   </div>
   <div class="modes">
     <div class="mode m1"><span class="ic">🤖</span><h2>Contro il PC</h2><p>Tu e il tuo compagno PC contro due avversari PC che ragionano sulle mosse.</p><button id="bLocal">Gioca ora</button></div>
@@ -144,7 +144,7 @@ details.rules li{margin:5px 0;color:#e7efe9}
     <li><b>Scopa</b>: ogni presa normale che lascia il tavolo vuoto vale 1 punto. Le carte rimaste a fine mano vanno a chi ha fatto l'ultima presa normale, senza scopa.</li>
     <li><b>Trinca di denari</b>: le prese della coppia si contano insieme. Con Asso, 2 e 3 di denari valgono 3 punti; ogni carta consecutiva in più (4, 5, 6, 7, J, Q, K) aggiunge 1 punto, fino a 10. Se manca una carta il conteggio si ferma.</li>
     <li><b>Punti del mazzo</b>: 1 punto ciascuno per più carte, più denari, settebello (7♦) e primiera (7=21, 6=18, A=16, 5=15, 4=14, 3=13, 2=12, figure=10). In parità il punto non va a nessuno.</li>
-    <li>Vince la coppia che arriva per prima al punteggio scelto (11, 21 o 31); in caso di parità si gioca un'altra mano. Ogni giocatore mette 5 € nel piatto e la coppia vincente se lo divide. Sono euro finti, senza alcun valore reale.</li>
+    <li>Vince la coppia che arriva per prima al punteggio scelto (11, 21 o 31); in caso di parità si gioca un'altra mano. Con la <b>partita secca</b> si gioca una sola mano: vince chi fa più punti, e in caso di parità si gioca una mano di spareggio. Ogni giocatore mette 5 € nel piatto e la coppia vincente se lo divide. Sono euro finti, senza alcun valore reale.</li>
   </ul></details>
   </div>
 </div>
@@ -166,7 +166,7 @@ details.rules li{margin:5px 0;color:#e7efe9}
   <div class="panel" style="text-align:center"><div class="lbl">Codice stanza</div><div class="code" id="lCode">-----</div><button class="ghost" id="bCopy" style="align-self:center">Copia codice</button><p class="note">Manda ai tuoi amici il link del sito e questo codice.</p></div>
   <div class="plist" id="lPlayers"></div>
   <div class="panel" id="lHost">
-    <div><div class="lbl">Si gioca a</div><div class="seg" data-k="ltarget"><button data-v="11">11 punti</button><button data-v="21">21 punti</button><button data-v="31">31 punti</button></div></div>
+    <div><div class="lbl">Si gioca a</div><div class="seg" data-k="ltarget"><button data-v="0">⚡ Secca</button><button data-v="11">11 punti</button><button data-v="21">21 punti</button><button data-v="31">31 punti</button></div></div>
     <div><div class="lbl">Quanto si gioca (a testa)</div><div class="seg stakes" data-k="lstake" id="lStakes"></div></div>
     <div class="row2"><button class="ghost" id="bAddBot">+ Aggiungi PC</button><button id="bStart">Inizia la partita</button></div>
   </div>
@@ -379,7 +379,7 @@ function options(card,table){
     for(let k=i;k<n;k++){const x=val(table[k]);if(sum+x<=v){acc.push(table[k]);rec(k+1,sum+x,acc);acc.pop()}}};
   rec(0,0,[]);return res}
 function newGame(players,o){const n=players.length;
-  const st={v:1,gameId:o.gameId||rid(),n,players,target:o.target||21,stake:o.stake||0,scores:Array(n===4?2:n).fill(0),dealer:Math.floor(Math.random()*n),hand:0,log:null,winner:-1};
+  const st={v:1,gameId:o.gameId||rid(),n,players,target:o.target??21,stake:o.stake||0,scores:Array(n===4?2:n).fill(0),dealer:Math.floor(Math.random()*n),hand:0,log:null,winner:-1};
   startHand(st);return st}
 const hasFig=h=>h.some(c=>'JQK'.includes(rk(c)));
 function startHand(st,redeal){if(!redeal){st.hand++;st.dealer=(st.dealer+1)%st.n}
@@ -419,7 +419,7 @@ function scoreHand(st){const C=st.caps,pts=Array(C.length).fill(0);
 function endHand(st){if(st.table.length&&st.last>=0){st.log.rest={team:st.last,cards:st.table.slice()};st.caps[st.last].push(...st.table);st.table=[]}
   const sm=scoreHand(st);st.summary=sm;sm.pts.forEach((p,i)=>st.scores[i]+=p);
   const mx=Math.max(...st.scores),w=st.scores.map((s,i)=>s===mx?i:-1).filter(i=>i>=0);
-  if(mx>=st.target&&w.length===1){st.winner=w[0];st.phase='over'}else st.phase='handEnd'}
+  if((st.target===0||mx>=st.target)&&w.length===1){st.winner=w[0];st.phase='over'}else st.phase='handEnd'}
 function nextHand(st0){const st=JSON.parse(JSON.stringify(st0));if(st.phase!=='handEnd')return null;st.v++;st.log=null;startHand(st);return st}
 function botMonte(st,seat){const h=st.hands[seat];return !h.some(c=>rk(c)==='A')&&h.filter(c=>rk(c)==='7').length<2}
 function worth(x){let w=1.2;if(x==='7D')w+=25;if(su(x)==='D'){w+=2.5;const i=RK.indexOf(rk(x));if(i<=2)w+=5;else if(i<=5)w+=1.5}
@@ -597,7 +597,7 @@ async function dealAnim(){const els=$$('#game .deal');if(!els.length)return;cons
 function pileHTML(st,t){const n=st.caps[t].length,s=st.scope[t];return `<div class="pile mini">${n?BACK+(n>6?BACK:''):'<div class="pslot"></div>'}<em>${n}</em>${s?`<u>${s} scop${s>1?'e':'a'}</u>`:''}</div>`}
 function render(st,{hide=null,newHand=false,cnt=null,prevMine=null}={}){const ms=G.mySeat,n=st.n,deal=newHand||cnt||prevMine;
   const T=nTeams(st);
-  $('#gScore').innerHTML=Array.from({length:T},(_,t)=>`<span class="tm t${t}"><i></i><span>${st.n===4?`<span class="hm2">Squadra </span>${TEAMN[t]} ${t===teamOf(st,ms)?'(noi)':'(loro)'}`:esc(teamName(st,t))}</span><b>${st.scores[t]}</b><small>/${st.target}</small></span>`).join('');
+  $('#gScore').innerHTML=Array.from({length:T},(_,t)=>`<span class="tm t${t}"><i></i><span>${st.n===4?`<span class="hm2">Squadra </span>${TEAMN[t]} ${t===teamOf(st,ms)?'(noi)':'(loro)'}`:esc(teamName(st,t))}</span><b>${st.scores[t]}</b><small>${st.target?'/'+st.target:' secca'}</small></span>`).join('');
   $('#gPot').textContent=st.stake?'Piatto '+eur(st.stake*n):'Amichevole';if(!G.potHold)potRender(st.stake&&st.phase!=='over'?st.stake*n:0);
   const POS=n===4?['pRight','pTop','pLeft']:n===3?['pRight','pLeft']:['pTop'];['pTop','pLeft','pRight'].forEach(id=>$('#'+id).innerHTML='');
   for(let r=1;r<n;r++){const s=(ms+r)%n,p=st.players[s],t=teamOf(st,s),pos=POS[r-1],side=pos!=='pTop',mate=n===4&&t===teamOf(st,ms);
@@ -638,7 +638,7 @@ function sumTable(st){const T=nTeams(st);const sm=st.summary;
   return `<table><thead><tr><th></th>${Array.from({length:T},(_,t)=>`<th>${esc(teamName(st,t))}</th>`).join('')}</tr></thead><tbody>${sm.rows.map(r=>`<tr><td>${r.l}</td>${r.v.map((v,i)=>`<td>${esc(v)}${r.p[i]?` <span style="color:var(--gold)">+${r.p[i]}</span>`:''}</td>`).join('')}</tr>`).join('')}
   <tr><td><b>Punti mano</b></td>${sm.pts.map(p=>`<td class="pt">${p}</td>`).join('')}</tr><tr><td><b>Totale</b></td>${st.scores.map(p=>`<td class="pt">${p}</td>`).join('')}</tr></tbody></table>`}
 function whoDid(st){const ps=st.ps||[];return `<h4 style="margin:16px 0 6px">Chi ha fatto cosa</h4><table><thead><tr><th>Giocatore</th><th>Scope</th><th>Assi piglia.</th><th>Prese</th><th>Carte</th></tr></thead><tbody>${st.players.map((p,i)=>{const x=ps[i]||{};return `<tr class="t${teamOf(st,i)}"><td><span style="color:var(--tc);font-weight:800">●</span> ${esc(p.name.replace(' (PC)',''))}${x.sette?' · 7♦':''}</td><td class="pt">${x.scope||0}</td><td>${x.assi||0}</td><td>${x.prese||0}</td><td>${x.carte||0}</td></tr>`}).join('')}</tbody></table>`}
-function summary(st){modal(`<h3>Fine mano ${st.hand}</h3>${sumTable(st)}${whoDid(st)}<div class="mact">${ctl()?'<button id="mNext">Prossima mano</button>':'<span class="note">In attesa che l\'host distribuisca…</span>'}</div>`);
+function summary(st){modal(`<h3>${st.target===0?'Pareggio! Mano di spareggio':'Fine mano '+st.hand}</h3>${sumTable(st)}${whoDid(st)}<div class="mact">${ctl()?'<button id="mNext">Prossima mano</button>':'<span class="note">In attesa che l\'host distribuisca…</span>'}</div>`);
   const b=$('#mNext');if(b)b.onclick=()=>{b.disabled=true;closeModal();commit(nextHand(G.st))}}
 async function over(st){const won=teamOf(st,G.mySeat)===st.winner,pay=payout(st);const got=LS.get('won',[]);
   if(st.stake){G.potHold=1;potRender(st.stake*st.n);await wait(300);await winAnim(st);G.potHold=0}
@@ -684,7 +684,7 @@ function renderLobby(d){const h=G.isHost;
   $('#lHost').style.display=h?'flex':'none';
   $$('[data-k="ltarget"] button').forEach(b=>b.classList.toggle('on',+b.dataset.v===d.target));$('#lStakes').innerHTML=stakeBtns(d.stake);
   $('#bStart').disabled=false;$('#bStart').textContent=d.seats.length<4?'Inizia (posti liberi al PC)':'Inizia la partita';$('#bAddBot').disabled=d.seats.length>=4;
-  $('#lWait').textContent=h?(d.seats.length<2?'Si gioca in 4 a coppie: Squadra Blu (posti 1 e 3) contro Squadra Rossa (posti 2 e 4). I posti vuoti li prende il PC.':'Pronti! Squadra Blu (posti 1 e 3) contro Squadra Rossa (posti 2 e 4).'):`In attesa che ${d.seats[0]?d.seats[0].name:'l\'host'} inizi la partita… Posta: ${eur(d.stake)}, a ${d.target} punti.`}
+  $('#lWait').textContent=h?(d.seats.length<2?'Si gioca in 4 a coppie: Squadra Blu (posti 1 e 3) contro Squadra Rossa (posti 2 e 4). I posti vuoti li prende il PC.':'Pronti! Squadra Blu (posti 1 e 3) contro Squadra Rossa (posti 2 e 4).'):`In attesa che ${d.seats[0]?d.seats[0].name:'l\'host'} inizi la partita… Posta: ${eur(d.stake)}, ${d.target?'a '+d.target+' punti':'partita secca'}.`}
 function lobbySet(k,v){if(G.isHost&&G.room)writeRoom({...G.room,[k]:v})}
 $('#bAddBot').onclick=()=>{const d=G.room;if(!d||d.seats.length>=4)return;const used=d.seats.map(s=>s.name);const nm=BOTN.find(n=>!used.includes(n+' (PC)'))||'CPU';writeRoom({...d,seats:[...d.seats,{id:'cpu'+rid(),name:nm+' (PC)',bot:true}]})};
 function fillBots(seats){const s=seats.slice();const used=s.map(x=>x.name);for(const n of shuffle(BOTN.slice())){if(s.length>=4)break;if(!used.includes(n+' (PC)'))s.push({id:'cpu'+rid(),name:n+' (PC)',bot:true})}return s}
