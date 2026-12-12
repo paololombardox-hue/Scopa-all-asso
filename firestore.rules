@@ -11,7 +11,8 @@ service cloud.firestore {
       allow update: if request.resource.data.h == resource.data.h
         && request.resource.data.name == resource.data.name
         && request.resource.data.coins is number && request.resource.data.coins >= 0;
-      allow delete: if false;
+      // Eliminazione dell'account: prima si marca con lo stesso PIN (update con del=true), poi si cancella
+      allow delete: if resource.data.del == true;
     }
     // Stanze di gioco
     match /rooms/{code} {

@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scopa all'Asso</title>
 <meta name="claude:search" content="Gioco di carte Scopa all'Asso (asso piglia tutto) con carte da poker francesi, giocabile contro il computer o online fino a 4 giocatori con un codice stanza. Tavolo verde animato con carte che volano, punteggio di carte, denari, settebello, primiera e scope. Fiches virtuali simboliche da vincere al casinò con slot machine, ruota della fortuna e alta o bassa.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#160a38">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Great+Vibes&family=Outfit:wght@400;600;800&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
 <style>
@@ -104,6 +110,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:10px 14px;border-radiu
 .lbl{font-size:13px;color:var(--mut);margin-bottom:4px;font-weight:600}
 .row2{display:flex;gap:10px}.row2>input{flex:1}
 .note{font-size:13px;color:var(--mut)}
+.hfoot{margin-top:28px;padding:18px 4px;border-top:1px solid rgba(255,255,255,.12);color:var(--mut);font-size:13px;text-align:center}.hfoot p{margin:6px auto;max-width:760px}.hfoot nav a{color:var(--gold);font-weight:700;text-decoration:none;margin:0 4px}
 .lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:start}
 .lb{margin:0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:n}
 .lb li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06);counter-increment:n}
@@ -129,7 +136,7 @@ details.rules li{margin:5px 0;color:#e7efe9}
       <div class="credit"><span>Il produttore del gioco è</span><b>Pasha</b></div>
       <p class="sub">Con la Trinca, a coppie, contro il PC o online con gli amici. Scegli tu quanto mettere nel piatto e porta a casa la vincita: sono euro finti, solo per divertirsi.</p>
       <div class="login" id="acctForm"><div class="lbl">Entra con nome e PIN di 4 cifre (la prima volta ti registri e ricevi 100 €)</div><div class="row2"><input id="iName" maxlength="16" placeholder="Il tuo nome" autocomplete="nickname"><input id="iPin" maxlength="4" inputmode="numeric" placeholder="PIN" style="max-width:90px" type="password" autocomplete="off"><button id="bLogin">Entra</button></div><p class="note" style="margin-top:6px">Con lo stesso nome e PIN ritrovi i tuoi soldi su qualsiasi telefono.</p></div>
-      <div id="acctIn" style="margin-top:18px;display:none;align-items:center;gap:12px;flex-wrap:wrap"><span style="font-size:19px">Bentornato, <b id="acctName" style="color:var(--gold)"></b>!</span><button class="ghost" id="bLogout">Cambia utente</button></div>
+      <div id="acctIn" style="margin-top:18px;display:none;align-items:center;gap:12px;flex-wrap:wrap"><span style="font-size:19px">Bentornato, <b id="acctName" style="color:var(--gold)"></b>!</span><button class="ghost" id="bLogout">Cambia utente</button><button class="ghost" id="bDelAcc" style="font-size:13px;min-height:36px">Elimina account</button></div>
     </div>
     <div class="fan" id="fan"></div>
   </div>
@@ -160,6 +167,8 @@ details.rules li{margin:5px 0;color:#e7efe9}
     <li>Vince la coppia che arriva per prima al punteggio scelto (11, 21 o 31); in caso di parità si gioca un'altra mano. Con la <b>partita secca</b> si gioca una sola mano: vince chi fa più punti, e in caso di parità si gioca una mano di spareggio. Ogni giocatore mette 5 € nel piatto e la coppia vincente se lo divide. Sono euro finti, senza alcun valore reale.</li>
   </ul></details>
   </div>
+  <footer class="hfoot"><p><b>Gioco solo per divertimento, per maggiori di 18 anni.</b> Gli euro, le carte di credito, la banca, i prestiti e i regali sono finti: non si possono comprare, prelevare né convertire in denaro o premi reali. Slot, ruota e Alta o bassa sono giochi simulati e vincere qui non significa vincere al gioco d'azzardo reale.</p>
+  <nav><a href="privacy.html">Privacy</a> · <a href="termini.html">Termini d'uso</a> · <a href="elimina-account.html">Elimina account</a></nav><p class="note">© 2026 Pasha · Scopa all'Asso</p></footer>
 </div>
 </section>
 
@@ -1190,9 +1199,17 @@ $('#hHi').onclick=()=>guess(true);$('#hLo').onclick=()=>guess(false);
 $('#hCash').onclick=()=>{if(!hi)return;const w=Math.round(hi.bet*hi.m);addCoins(w);$('#hMsg').textContent='Incassati '+eur(w)+'!';coinRain(hi.m>5?60:20);hi=null;hiUI()};
 hiUI();
 
+/* ---------- age gate ---------- */
+function ageGate(){if(LS.get('age18',false))return;modal(`<h3>Prima di giocare</h3><p class="note" style="font-size:15px">Scopa all'Asso è un gioco di carte con giochi da casinò simulati (slot, ruota, Alta o bassa). <b>Non si usano soldi veri</b> e non si vincono premi reali: gli euro del gioco sono finti.</p><p style="font-size:16px;font-weight:700;margin:14px 0 0">Confermi di avere almeno 18 anni?</p><div class="mact"><button class="ghost" id="agNo">No</button><button id="agYes">Sì, ho 18 anni o più</button></div>`,'age');
+  $('#agYes').onclick=()=>{LS.set('age18',true);closeModal()};$('#agNo').onclick=()=>{$('#mbox').innerHTML='<h3>Ci dispiace</h3><p class="note" style="font-size:15px">Questo gioco è riservato ai maggiorenni.</p>'}}
+/* ---------- account deletion ---------- */
+function deleteAccount(){if(!me)return;modal(`<h3>Eliminare l'account?</h3><p class="note" style="font-size:15px">Verranno cancellati per sempre il tuo nome <b>${esc(me.name)}</b>, il saldo, le statistiche, il livello e il prestito. Non si può tornare indietro.</p><div class="mact"><button class="ghost" id="dNo">Annulla</button><button class="red" id="dYes">Elimina per sempre</button></div>`);
+  $('#dNo').onclick=closeModal;$('#dYes').onclick=async()=>{$('#dYes').disabled=true;try{const ref=db.doc('wallets/'+me.key);await ref.update({del:true,h:me.h,t:Date.now()});await ref.delete()}catch(e){dbErr(e);return}
+    ['stats_'+uid,'debt_'+uid].forEach(k=>LS.set(k,null));me=null;LS.set('acct',null);uid=LS.get('uid','g'+rid());coins=10000;LS.set('coins',coins);myStats={games:0,wins:0,losses:0,xp:0,scope:0,gifts:0};debt=0;showCoins();acctUI();closeModal();toast('Account eliminato')}}
 /* ---------- home init ---------- */
 function stakeInfo(){$('#stakeInfo').textContent=`Piatto: ${eur(opt.stake*4)} · se vinci prendi ${eur(opt.stake*2)} (guadagno ${eur(opt.stake)})`}
-$('#hStakes').innerHTML=stakeBtns(opt.stake);stakeInfo();$('#fan .chips').innerHTML=chipsHTML(17500,6);
+$('#hStakes').innerHTML=stakeBtns(opt.stake);stakeInfo();$('#bDelAcc').onclick=deleteAccount;ageGate();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});$('#fan .chips').innerHTML=chipsHTML(17500,6);
 
 /* ---------- firebase ---------- */
 acctUI();
